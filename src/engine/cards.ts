@@ -213,6 +213,30 @@ export function outlook(hands: Card[][], board: Card[], hero: number, iterations
   return { equity: equity.map(share), win: share(win), tie: share(tie), lose: share(iterations - win - tie), finish: finish.map(share) };
 }
 
+/** The same deals every time for the same cards, so two places showing one spot's odds can't disagree. */
+export function spotRng(hands: Card[][], board: Card[]): Rng {
+  return seeded([...JSON.stringify([hands, board])].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 7));
+}
+
+/**
+ * Chance a two-card hand ends as each of CATEGORIES, counting every possible runout from a flop or turn.
+ * `alsoDead` are cards known to be elsewhere; other players' unknown cards don't change these odds.
+ */
+export function finishOdds(hole: Card[], board: Card[], alsoDead: Card[] = []): number[] {
+  const dead = new Set([...hole, ...board, ...alsoDead]);
+  const live = [...Array(52).keys()].filter((c) => !dead.has(c));
+  const finish = new Array(CATEGORIES.length).fill(0);
+  let deals = 0;
+  const count = (cards: Card[]) => {
+    finish[categoryOf(evaluate(cards))]++;
+    deals++;
+  };
+  const mine = [...hole, ...board];
+  if (board.length === 4) for (const river of live) count([...mine, river]);
+  else for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) count([...mine, live[i], live[j]]);
+  return finish.map((n) => n / deals);
+}
+
 /** Next cards that lift your hand to a better type, ignoring cards that only improve the shared board. */
 export function outsFor(hole: Card[], board: Card[], alsoDead: Card[] = []): Card[] {
   const now = categoryOf(evaluate([...hole, ...board]));

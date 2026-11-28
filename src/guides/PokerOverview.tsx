@@ -3,7 +3,7 @@ import type { Guide } from './registry';
 import { RankChart } from './HandRankings';
 import { SRC } from './sources';
 import { HandFlow, SidePotDiagram, TableAnatomy, TableDiagram } from './diagrams';
-import { Cite, GuideH2, GuideH3, GuideP, GuideUl, Sources } from './ui';
+import { Cite, GuideH2, GuideH3, GuideP, GuideUl, Sources, Embed } from './ui';
 
 const SOURCES = [SRC.holdem, SRC.robertsRules, SRC.betting, SRC.probability, SRC.vpip, SRC.hud, SRC.potOdds, SRC.position, SRC.bluff, SRC.tilt, SRC.strategy];
 // Citation numbers, in SOURCES order.
@@ -17,8 +17,8 @@ function Content() {
       <GuideP>
         Your hand is the best five cards from your two hole cards and the five board cards.<Cite n={HOLDEM} />
       </GuideP>
-      <TableAnatomy />
-      <HandFlow />
+      <Embed name="table-anatomy"><TableAnatomy /></Embed>
+      <Embed name="hand-flow"><HandFlow /></Embed>
 
       <GuideH2 id="actions">Your options</GuideH2>
       <GuideUl>
@@ -40,10 +40,10 @@ function Content() {
         <li>An unmatched bet goes back to the bettor.<Cite n={BETTING} /></li>
         <li>Tied hands split the pot; an odd chip goes to the first winner clockwise from the button.<Cite n={[HOLDEM, RULES]} /></li>
       </GuideUl>
-      <SidePotDiagram />
+      <Embed name="side-pot"><SidePotDiagram /></Embed>
 
       <GuideH2 id="hand-rankings">Hand rankings</GuideH2>
-      <RankChart cite={<Cite n={PROB} />} />
+      <Embed name="rank-chart" cite={PROB}><RankChart cite={<Cite n={PROB} />} /></Embed>
 
       <GuideH2 id="terms">Terms on this site</GuideH2>
       <GuideUl>
@@ -71,7 +71,7 @@ function Content() {
         </Link>
         .
       </GuideP>
-      <TableDiagram />
+      <Embed name="table-9"><TableDiagram /></Embed>
 
       <Sources list={SOURCES} />
     </>

@@ -64,6 +64,8 @@ with closing(db()) as con, con:
         -- Who changed whose account type. Ids, not emails, so deleting an account leaves no personal data here.
         CREATE TABLE IF NOT EXISTS role_changes (at INTEGER NOT NULL, by_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
                                                  old TEXT NOT NULL, new TEXT NOT NULL);
+        -- Guide text edited on the site, every save kept. The newest row wins; a NULL body means the built-in guide.
+        CREATE TABLE IF NOT EXISTS guide_edits (slug TEXT NOT NULL, description TEXT, body TEXT, at INTEGER NOT NULL, by_id INTEGER NOT NULL);
         -- Finished heads-up matches against a friend, one row per signed-in player.
         CREATE TABLE IF NOT EXISTS hu_results (user_id INTEGER NOT NULL, won INTEGER NOT NULL, at INTEGER NOT NULL);
     ''')
@@ -665,6 +667,44 @@ async def hu_rematch(game_id: str, request: Request):
     if not g.rematch():
         raise HTTPException(409, 'The match is still going.')
     return g.view(me)
+
+
+# ------------------------------------------------------------------ guide editor
+SLUG_RE = re.compile(r'^[a-z0-9-]{1,60}$')
+
+
+class GuideText(BaseModel):
+    description: str = Field(max_length=300)
+    body: str = Field(min_length=1, max_length=100_000)
+
+
+def save_guide(slug: str, description: str | None, body: str | None, request: Request) -> None:
+    if not SLUG_RE.match(slug):
+        raise HTTPException(404, 'No such guide')
+    with closing(db()) as con, con:
+        user = current_user(con, request)
+        require(user, 'admin')  # admins and owners
+        con.execute('INSERT INTO guide_edits VALUES (?, ?, ?, ?, ?)', (slug, description, body, int(time.time()), user['id']))
+    print(f"guide: user {user['id']} {'edited' if body else 'reverted'} {slug}", flush=True)
+
+
+@app.get('/api/guides/{slug}')
+def guide_get(slug: str):
+    with closing(db()) as con:
+        row = con.execute('SELECT description, body, at FROM guide_edits WHERE slug = ? ORDER BY rowid DESC LIMIT 1', (slug,)).fetchone()
+    return dict(row) if row and row['body'] is not None else {'body': None}
+
+
+@app.put('/api/admin/guides/{slug}')
+def guide_put(slug: str, text: GuideText, request: Request):
+    save_guide(slug, text.description.strip(), text.body, request)
+    return {'ok': True}
+
+
+@app.delete('/api/admin/guides/{slug}')
+def guide_revert(slug: str, request: Request):
+    save_guide(slug, None, None, request)
+    return {'ok': True}
 
 
 from fastapi.staticfiles import StaticFiles  # noqa: E402

@@ -6,7 +6,7 @@ import { SRC } from './sources';
 import { EQUITY } from './preflopEquity';
 import { FULL, groupOf, GROUPS } from './diagrams';
 import { expandRange, RFI, SEATS } from './rfi';
-import { Cite, GuideH2, GuideP, Sources, withFraction } from './ui';
+import { Cite, GuideH2, GuideP, Sources, withFraction, Embed } from './ui';
 
 const SOURCES = [SRC.upswingRfi, SRC.engine];
 const OPEN = 1, ENGINE = 2;
@@ -170,7 +170,7 @@ export function HandRangeGrid({ players, seat, mark, engine, open }: { players: 
 }
 
 /** The guide's version: set how many are playing and which seat is yours. */
-function HandChart() {
+export function HandChart() {
   const [players, setPlayers] = useState(6);
   const [picked, setPicked] = useState('UTG');
   const seat = around(players).includes(picked) ? picked : SEATS[players][0];
@@ -193,7 +193,7 @@ function Content() {
   return (
     <>
       <GuideH2 id="all-hands">Every starting hand</GuideH2>
-      <HandChart />
+      <Embed name="hand-chart"><HandChart /></Embed>
       <GuideP>
         More detail in the{' '}
         <Link to="/guides/positions" className="text-[var(--accent-soft)] hover:underline">

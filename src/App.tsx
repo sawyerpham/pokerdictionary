@@ -13,6 +13,7 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { AdminPage } from './pages/AdminPage';
 import { AboutPage } from './pages/AboutPage';
 import { FriendPage } from './pages/FriendPage';
+import { GuideEditorPage } from './pages/GuideEditorPage';
 
 function DeepDiveRedirect() {
   return <Navigate to={`/guides/${useParams().slug}`} replace />;
@@ -31,6 +32,7 @@ function App() {
         <Route path="/play/friend/:id" element={<FriendPage />} />
           <Route path="/guides" element={<GuidesPage />} />
           <Route path="/guides/:slug" element={<GuidesPage />} />
+          <Route path="/guides/:slug/edit" element={<GuideEditorPage />} />
           {/* Deep dives used to have their own page. */}
           <Route path="/deep-dives" element={<Navigate to="/guides/art-of-bluffing" replace />} />
           <Route path="/deep-dives/:slug" element={<DeepDiveRedirect />} />

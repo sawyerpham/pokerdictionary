@@ -15,6 +15,7 @@ No-limit hold'em against customizable NPCs, or spectate them playing each other.
 - **Accounts**: sign in with Google or an emailed link, and your ranges, drill progress, settings and players follow you to every device
 - **Push/fold**: the heads-up shove-or-fold equilibrium for 1–25 bb, as a chart and a drill (computed with this site's engine by [`scripts/pushfold.ts`](scripts/pushfold.ts))
 - **Progress**: every drill answer and trainer decision, with your accuracy over time and your costliest habits
+- **Guide editor** (admins and owners): rewrite any guide on the site, with a live preview; saves publish at once, every version is kept, and one click reverts to the built-in article
 - **AI coach** (Premium): send a screenshot of a hand and DeepSeek coaches you through each decision, with follow-up questions
 - **Study**: a range builder, preflop and equity drills, a heads-up turn and river solver, and a trainer that plays flop, turn and river spots and grades each decision by EV loss
 - **Facing a raise**: six-max, 100 bb charts and a drill for facing an open, a 3-bet, a 4-bet and an all-in. A preflop model ([`scripts/preflop.ts`](scripts/preflop.ts)): CFR+ over the 169 hands with postflop play estimated from equity, position and playability, fitted so every spot's overall fold/call/raise frequencies land within about 3 points of [BeyondGTO's](https://beyondgto.com/defense) published solver output

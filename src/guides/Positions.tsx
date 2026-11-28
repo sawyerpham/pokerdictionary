@@ -1,7 +1,7 @@
 import type { Guide } from './registry';
 import { SRC } from './sources';
 import { RangeGrid, TableDiagram } from './diagrams';
-import { Cite, GuideH2, GuideP, GuideTable, GuideUl, Sources, withFraction } from './ui';
+import { Cite, GuideH2, GuideP, GuideTable, GuideUl, Sources, withFraction, Embed } from './ui';
 
 const SOURCES = [SRC.position, SRC.strategy, SRC.upswingRfi, SRC.upswingSizing, SRC.holdem];
 const POSITION = 1, STRATEGY = 2, RFI = 3, SIZING = 4, HOLDEM = 5;
@@ -10,7 +10,7 @@ function Content() {
   return (
     <>
       <GuideH2 id="why-position">Seats</GuideH2>
-      <TableDiagram initial={6} />
+      <Embed name="table-6"><TableDiagram initial={6} /></Embed>
       <GuideP>
         Acting later means more information.<Cite n={POSITION} /> The earlier you act, the stronger your hand needs to be.
         <Cite n={STRATEGY} />
@@ -30,7 +30,7 @@ function Content() {
           ['SB, small blind', withFraction(47.8), '22+, A2s+, K2s+, Q4s+, J6s+, T6s+, 95s+, 84s+, 74s+, 63s+, 53s+, 43s, 32s, A2o+, K8o+, Q8o+, J8o+, T8o+, 98o'],
         ]}
       />
-      <RangeGrid />
+      <Embed name="range-grid"><RangeGrid /></Embed>
 
       <GuideH2 id="by-seat">By seat</GuideH2>
       <GuideUl>

@@ -5,9 +5,9 @@ import { PlayingCard } from './PlayingCard';
 
 export type Slot = Card | null;
 
-/** A tappable card position; empty means "random". */
-export function CardSlot({ card, label, onClick }: { card: Slot; label: string; onClick: () => void }) {
-  return (
+/** A tappable card position; empty means "random". With `onRandom`, hovering a chosen card offers an × that empties it. */
+export function CardSlot({ card, label, onClick, onRandom }: { card: Slot; label: string; onClick: () => void; onRandom?: () => void }) {
+  const slot = (
     <button type="button" onClick={onClick} aria-label={card === null ? `${label}, random` : label} className="rounded-lg transition hover:-translate-y-0.5">
       {card === null ? (
         <span className="flex h-11 w-8 items-center justify-center rounded-md border border-dashed border-white/35 bg-black/30 text-[15px] text-white/40 sm:h-[4.6rem] sm:w-[3.3rem] sm:rounded-lg sm:text-xl">
@@ -24,6 +24,24 @@ export function CardSlot({ card, label, onClick }: { card: Slot; label: string; 
         </>
       )}
     </button>
+  );
+  if (!onRandom || card === null) return slot;
+  return (
+    <span className="group relative flex hover:z-20">
+      {slot}
+      {/* Mouse and keyboard only: on touch, tapping the card offers "Make Random". */}
+      <button
+        type="button"
+        onClick={onRandom}
+        aria-label={`${label}: make random`}
+        title="Make random"
+        className="absolute -top-2 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-zinc-500/70 text-white opacity-0 ring-1 ring-white/25 backdrop-blur-sm transition group-hover:opacity-100 hover:bg-zinc-500/95 focus-visible:opacity-100 pointer-coarse:hidden"
+      >
+        <svg viewBox="0 0 10 10" aria-hidden className="h-2.5 w-2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+          <path d="M2 2l6 6M8 2L2 8" />
+        </svg>
+      </button>
+    </span>
   );
 }
 

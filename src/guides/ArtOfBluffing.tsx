@@ -1,7 +1,7 @@
 import type { Guide } from './registry';
 import { SRC } from './sources';
 import { BluffChart } from './diagrams';
-import { Cite, GuideFormula, GuideH2, GuideP, GuideTable, GuideUl, Sources, withFraction } from './ui';
+import { Cite, GuideFormula, GuideH2, GuideP, GuideTable, GuideUl, Sources, withFraction, Embed } from './ui';
 
 const SOURCES = [SRC.bluff, SRC.sklansky, SRC.mop, SRC.strategy, SRC.upswingSizing];
 const BLUFF = 1, SKLANSKY = 2, MOP = 3, STRATEGY = 4, SIZING = 5;
@@ -30,7 +30,7 @@ function Content() {
         The bluffing share equals the caller's pot odds, which makes calling and folding worth the same to them.
         <Cite n={[BLUFF, SKLANSKY, MOP]} />
       </GuideP>
-      <BluffChart />
+      <Embed name="bluff-chart"><BluffChart /></Embed>
       <GuideTable rows={[['Bet size', 'Bluff must work', 'Bluffs in a balanced river bet', 'Caller must defend'], ...ROWS]} />
 
       <GuideH2 id="semi-bluffs">When to bluff</GuideH2>

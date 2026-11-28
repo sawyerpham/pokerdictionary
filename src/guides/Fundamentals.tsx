@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import type { Guide } from './registry';
 import { SRC } from './sources';
 import { BoardTextures, PotOddsBar } from './diagrams';
-import { Cite, GuideFormula, GuideH2, GuideNote, GuideP, GuideTable, GuideUl, Sources, withFraction } from './ui';
+import { Cite, GuideFormula, GuideH2, GuideNote, GuideP, GuideTable, GuideUl, Sources, withFraction, Embed } from './ui';
 
 const SOURCES = [SRC.upswingRfi, SRC.upswingSizing, SRC.potOdds, SRC.strategy];
 const RFI = 1, SIZING = 2, POTODDS = 3, STRATEGY = 4;
@@ -24,7 +24,7 @@ function Content() {
       </GuideUl>
 
       <GuideH2 id="after-the-flop">After the flop</GuideH2>
-      <BoardTextures cite={<Cite n={SIZING} />} />
+      <Embed name="board-textures" cite={SIZING}><BoardTextures cite={<Cite n={SIZING} />} /></Embed>
       <GuideUl>
         <li>Bet for value (worse hands call) or as a bluff (better hands fold); otherwise check.</li>
         <li>On the turn, bet at least two-thirds of the pot if you bet again.<Cite n={SIZING} /></li>
@@ -32,7 +32,7 @@ function Content() {
 
       <GuideH2 id="pot-odds">When to call</GuideH2>
       <GuideFormula>needed equity = call ÷ (pot + call)</GuideFormula>
-      <PotOddsBar />
+      <Embed name="pot-odds-bar"><PotOddsBar /></Embed>
       <GuideP>
         The pot includes their bet. Call when your equity is higher.<Cite n={POTODDS} /> To estimate equity, multiply your outs by
         4 on the flop or 2 on the turn.<Cite n={POTODDS} />

@@ -1,7 +1,7 @@
 import type { Guide } from './registry';
 import { SRC } from './sources';
 import { PlayerTypes } from './diagrams';
-import { Cite, GuideH2, GuideP, GuideTable, Sources } from './ui';
+import { Cite, GuideH2, GuideP, GuideTable, Sources, Embed } from './ui';
 
 const SOURCES = [SRC.strategy, SRC.vpip, SRC.hud];
 const STRATEGY = 1, VPIP = 2, HUD = 3;
@@ -13,7 +13,7 @@ function Content() {
       <GuideP>
         Two questions: tight or loose (how many hands), passive or aggressive (call or raise).<Cite n={STRATEGY} />
       </GuideP>
-      <PlayerTypes />
+      <Embed name="player-types"><PlayerTypes /></Embed>
       <GuideTable
         rows={[
           ['Type', 'Against them'],

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { Guide } from './registry';
 import { SRC } from './sources';
 import { MiniCards } from './diagrams';
-import { Cite, GuideH2, GuideP, Sources } from './ui';
+import { Cite, GuideH2, GuideP, Sources, Embed } from './ui';
 
 const SOURCES = [SRC.handsList, SRC.probability];
 const HANDS_LIST = 1, PROB = 2;
@@ -76,7 +76,7 @@ function Content() {
         A hand in a higher category always beats any hand in a lower one.<Cite n={HANDS_LIST} /> The numbers show how often each
         comes up.<Cite n={PROB} />
       </GuideP>
-      <RankChart />
+      <Embed name="rank-chart"><RankChart /></Embed>
 
       <GuideH2 id="kicker">Kicker</GuideH2>
       <GuideP>

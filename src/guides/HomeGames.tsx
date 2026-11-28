@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ChipSide, money } from '../components/Chips';
 import type { Guide } from './registry';
 import { SRC } from './sources';
-import { Cite, GuideH2, GuideH3, GuideP, GuideTable, GuideUl, Sources } from './ui';
+import { Cite, GuideH2, GuideH3, GuideP, GuideTable, GuideUl, Sources, Embed } from './ui';
 
 const SOURCES = [SRC.robertsRules, SRC.cashGame, SRC.tournament, SRC.dealersChoice];
 const RULES = 1, CASH = 2, TOURNEY = 3, DC = 4;
@@ -15,7 +15,7 @@ const STACK = [
 ];
 
 /** The suggested starting stack drawn as chip columns, in the chip colors from Settings. */
-function StartingStack() {
+export function StartingStack() {
   return (
     <figure className="mb-6 rounded-[12px] bg-[var(--bg-main)]/50 p-4 ring-1 ring-white/5">
       <h3 className="card-title">Starting stack</h3>
@@ -59,7 +59,7 @@ function Content() {
         <li>Have one banker record every buy-in, rebuy and cash-out.</li>
       </GuideUl>
       <GuideH3>Cash game stack</GuideH3>
-      <StartingStack />
+      <Embed name="starting-stack"><StartingStack /></Embed>
       <GuideP>
         Use the{' '}
         <Link to="/chips" className="text-[var(--accent-soft)] hover:underline">

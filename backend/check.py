@@ -251,6 +251,21 @@ sg.seats[1].stack, sg.street = 0, 'over'
 boss.get(f"/api/hu/{solo['id']}", headers={'x-seat': solo['token']})
 ok(boss.get('/api/hu/stats').json() == {'played': 1, 'won': 1}, 'playing yourself does not count')
 
+# Guide editor: anyone reads, only admins and owners write, and reverting brings back the built-in guide.
+ok(web.get('/api/guides/preflop').json() == {'body': None}, 'unedited guide')
+text = {'description': 'Mine', 'body': '## Title\n\nHello'}
+anon = TestClient(server.app)
+ok(anon.put('/api/admin/guides/preflop', json=text).status_code == 401, 'signed out cannot edit')
+default = TestClient(server.app)
+sign_in(default, 'reader@example.com')
+ok(default.put('/api/admin/guides/preflop', json=text).status_code == 403 and default.delete('/api/admin/guides/preflop').status_code == 403, 'default accounts cannot edit')
+ok(boss.put('/api/admin/guides/preflop', json=text).status_code == 200, 'owner edits')
+got = web.get('/api/guides/preflop').json()
+ok(got['body'] == text['body'] and got['description'] == 'Mine' and 'by_id' not in got, f'saved, no author shown {got}')
+ok(player.put('/api/admin/guides/preflop', json={**text, 'body': 'second'}).status_code == 200 and web.get('/api/guides/preflop').json()['body'] == 'second', 'admin edits; newest wins')
+ok(boss.put('/api/admin/guides/preflop', json={**text, 'body': 'x' * 100_001}).status_code == 422 and boss.put('/api/admin/guides/Bad Slug', json=text).status_code == 404, 'limits')
+ok(boss.delete('/api/admin/guides/preflop').status_code == 200 and web.get('/api/guides/preflop').json() == {'body': None}, 'reverted')
+
 # Google sign-in is off until it's configured.
 ok(web.get('/api/auth/google', follow_redirects=False).status_code == 404, 'google off without keys')
 print('backend check passed')

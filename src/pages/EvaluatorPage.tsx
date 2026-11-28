@@ -2,7 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { OddsPanel, pct, type Spot } from '../components/OddsPanel';
 import { CardSlot, DeckDialog, type Slot } from '../components/CardPicker';
 import { SourceLink } from '../components/SourceLink';
-import { handName, outlook, shuffledDeck, type Card } from '../engine/cards';
+import { handName, outlook, shuffledDeck, spotRng, type Card } from '../engine/cards';
 import { around, HandRangeGrid, openingRange } from '../guides/Preflop';
 import { SEATS } from '../guides/rfi';
 import { SRC } from '../guides/sources';
@@ -64,7 +64,7 @@ export function EvaluatorPage() {
   const key = useDeferredValue(JSON.stringify(spot));
   const equities = useMemo(() => {
     const p: Spot = JSON.parse(key);
-    return outlook(p.hands, p.board, p.hero).equity;
+    return outlook(p.hands, p.board, p.hero, 10000, spotRng(p.hands, p.board)).equity; // the panel's deals
   }, [key]);
 
   const street = ['Preflop', 'Preflop', 'Preflop', 'Flop', 'Turn', 'River'][spot.board.length];
@@ -112,7 +112,7 @@ export function EvaluatorPage() {
           <div className="flex gap-0.5 sm:gap-1.5">
             {board.map((c, i) => (
               <div key={i} className={`flex flex-col items-center gap-1 ${i === 3 || i === 4 ? 'ml-0.5 sm:ml-2' : ''}`}>
-                <CardSlot card={c} label={`${BOARD_LABEL[i]} card`} onClick={() => setTarget({ seat: BOARD, i })} />
+                <CardSlot card={c} label={`${BOARD_LABEL[i]} card`} onClick={() => setTarget({ seat: BOARD, i })} onRandom={() => setCard({ seat: BOARD, i }, null)} />
                 <span className="text-[11px] text-white/45">{BOARD_LABEL[i]}</span>
               </div>
             ))}
@@ -126,7 +126,7 @@ export function EvaluatorPage() {
             <div key={seat} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1" style={at(i)}>
               <div className="flex gap-0.5">
                 {handOf(seat).map((c, k) => (
-                  <CardSlot key={k} card={c} label={`${seat} card ${k + 1}`} onClick={() => setTarget({ seat, i: k })} />
+                  <CardSlot key={k} card={c} label={`${seat} card ${k + 1}`} onClick={() => setTarget({ seat, i: k })} onRandom={() => setCard({ seat, i: k }, null)} />
                 ))}
               </div>
               <button

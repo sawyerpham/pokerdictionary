@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { GUIDES } from '../guides/registry';
 import { atLeast, ROLE_LABEL, useAccount, type Role } from '../state/account';
 
 interface Row {
@@ -104,6 +106,15 @@ export function AdminPage() {
           <Tile label="Syncing data" value={stats.syncing} note={`${stats.sessions} active sessions`} />
         </section>
       )}
+
+      <h2 className="mb-3 text-[13px] text-[var(--text-muted)]">Edit guides</h2>
+      <div className="mb-8 flex flex-wrap gap-1.5">
+        {GUIDES.map((g) => (
+          <Link key={g.slug} to={`/guides/${g.slug}/edit`} className="flex min-h-9 items-center rounded-[8px] bg-[var(--bg-second)] px-3 text-[14px] hover:brightness-125">
+            {g.title}
+          </Link>
+        ))}
+      </div>
 
       <h2 className="mb-3 text-[13px] text-[var(--text-muted)]">Accounts</h2>
       <div className="mb-8 overflow-x-auto rounded-[12px] bg-[var(--bg-second)]">

@@ -1,6 +1,6 @@
 import type { Guide } from './registry';
 import { SRC } from './sources';
-import { Cite, GuideH2, GuideP, GuideTable, Sources } from './ui';
+import { Cite, GuideH2, GuideP, GuideTable, Sources, Embed } from './ui';
 
 const SOURCES = [SRC.cashGame, SRC.tournament, SRC.icm, SRC.rake];
 const CASH = 1, TOURNEY = 2, ICM = 3, RAKE = 4;
@@ -28,7 +28,7 @@ const LOSE = icm([40, 30, 30], [70, 30]); // A loses 10% of the chips to C
 const f1 = (x: number) => x.toFixed(1);
 
 /** Chip share vs. prize share for the three players in the ICM example. */
-function IcmChart() {
+export function IcmChart() {
   const rows = [
     { name: 'A', chips: 50, prize: BASE[0] },
     { name: 'B', chips: 30, prize: BASE[1] },
@@ -98,7 +98,7 @@ function Content() {
         The Independent Chip Model estimates each player's share of the prizes: the chance of finishing first equals their share
         of the chips, and the other places follow the same rule.<Cite n={ICM} />
       </GuideP>
-      <IcmChart />
+      <Embed name="icm-chart"><IcmChart /></Embed>
       <GuideP>
         If A wins 10% of the chips from C, A's prize share goes from {f1(BASE[0])} to {f1(WIN[0])}. Losing 10% takes it to{' '}
         {f1(LOSE[0])}. Chips lost cost more than chips won, so take fewer close all-ins near pay jumps.<Cite n={ICM} />

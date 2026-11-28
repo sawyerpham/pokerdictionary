@@ -1,7 +1,7 @@
 import type { Guide } from './registry';
 import { SRC } from './sources';
 import { BoardTextures } from './diagrams';
-import { Cite, GuideFormula, GuideH2, GuideTable, GuideUl, Sources, withFraction } from './ui';
+import { Cite, GuideFormula, GuideH2, GuideTable, GuideUl, Sources, withFraction, Embed } from './ui';
 
 const SOURCES = [SRC.upswingSizing, SRC.upswingRfi, SRC.betting, SRC.robertsRules];
 const SIZING = 1, RFI = 2, BETTING = 3, RULES = 4;
@@ -28,7 +28,7 @@ function Content() {
       </GuideUl>
 
       <GuideH2 id="board-texture">After the flop</GuideH2>
-      <BoardTextures cite={<Cite n={SIZING} />} />
+      <Embed name="board-textures" cite={SIZING}><BoardTextures cite={<Cite n={SIZING} />} /></Embed>
       <GuideUl>
         <li>3-bet pots: continuation bet 25–40%.<Cite n={SIZING} /></li>
         <li>Second bet on the turn: at least 66% of the pot.<Cite n={SIZING} /></li>

@@ -2,7 +2,7 @@
 // Used by the Evaluator page and, following the live table, by the Table page.
 import { useDeferredValue, useMemo } from 'react';
 import type { ReactNode } from 'react';
-import { CATEGORIES, describe, evaluate, handName, outlook, outsFor, type Card } from '../engine/cards';
+import { CATEGORIES, describe, evaluate, finishOdds, handName, outlook, outsFor, spotRng, type Card } from '../engine/cards';
 import { asFraction } from '../guides/ui';
 
 export const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
@@ -24,13 +24,17 @@ export function OddsPanel({ spot, title, extra, iterations = 10000, className = 
     const mine = hands[hero];
     const complete = mine.length === 2;
     const others = hands.filter((_, i) => i !== hero).flat();
+    // Win, tie and lose are sampled; what your hand becomes is counted exactly once the flop is out.
+    const sampled = outlook(hands, board, hero, iterations, spotRng(hands, board));
+    const exact = complete && (board.length === 3 || board.length === 4);
     return {
       mine,
       board,
       made: complete && board.length >= 3 ? describe(evaluate([...mine, ...board])) : null,
       outs: complete && (board.length === 3 || board.length === 4) ? outsFor(mine, board, others) : null,
       unseen: 52 - board.length - mine.length - others.length,
-      ...outlook(hands, board, hero, iterations),
+      ...sampled,
+      finish: exact ? finishOdds(mine, board, others) : sampled.finish,
     };
   }, [key, iterations]);
 

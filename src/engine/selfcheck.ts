@@ -1,5 +1,5 @@
 // Engine self-check: `node src/engine/selfcheck.ts`. Throws on the first failure.
-import { categoryOf, describe, equity, evaluate, headsUpEquity, outlook, outsAgainst, outsFor, type Card } from './cards.ts';
+import { categoryOf, describe, equity, evaluate, finishOdds, headsUpEquity, outlook, outsAgainst, outsFor, spotRng, type Card } from './cards.ts';
 import { SPOTS } from './facing.ts';
 import { parseHands } from './history.ts';
 import { decide } from './bots.ts';
@@ -39,6 +39,13 @@ const known = outlook([c('As Ah'), c('Ks Kh')], [], 0, 4000);
 ok(known.equity[0] > 0.78 && known.equity[0] < 0.86, `AA vs KK ~82%, got ${known.equity[0]}`);
 ok(outsFor(c('As Ks'), c('2s 7s 9d')).filter((x) => x % 4 === 0).length === 9, 'flush draw outs');
 ok(outlook([c('As Ks'), ...unknown(5)], c('Qs Js Ts'), 0, 500).win === 1, 'royal flush always wins');
+// A9 on K95: 1,081 runouts, counted. 576 stay one pair, 405 end as two pair.
+const f = finishOdds(c('As 9c'), c('Ks 9d 5d'));
+ok(Math.abs(f[1] - 576 / 1081) < 1e-9 && Math.abs(f[2] - 405 / 1081) < 1e-9 && f[0] === 0 && Math.abs(f.reduce((a, x) => a + x, 0) - 1) < 1e-9, `exact finish ${f}`);
+ok(finishOdds(c('As 9c'), c('Ks 9d 5d 9h'))[7] === 1 / 46, 'one river card makes quads');
+const spot = [c('As 9c'), [], []];
+const a = outlook(spot, c('Ks 9d 5d'), 0, 2000, spotRng(spot, c('Ks 9d 5d'))), b = outlook(spot, c('Ks 9d 5d'), 0, 2000, spotRng(spot, c('Ks 9d 5d')));
+ok(a.win === b.win && a.equity[0] === b.equity[0] && a.equity[0] >= a.win, 'one spot, one answer');
 
 // Ranges: postflop-solver's combo order, equity against a range, weighted picks.
 const sr = solverRange({ AKs: 1 });
