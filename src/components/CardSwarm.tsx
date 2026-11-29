@@ -17,10 +17,10 @@ while (PLACES.length < RANKS.length * SUITS.length) {
   const x = 30 + t * (MID.x - 60) + (rng() - 0.5) * 40;
   // Wide screens crop the top and bottom of the art, so the spread stays inside the middle band.
   const y = MID.y + (rng() + rng() - 1) * ((1 - t) ** 1.15 * 175 + 14);
-  if (PLACES.every((p) => Math.hypot((p.x - x) / 17, (p.y - y) / 22) >= 0.95)) PLACES.push({ t, x, y });
+  if (PLACES.every((p) => Math.hypot((p.x - x) / 22, (p.y - y) / 17) >= 0.95)) PLACES.push({ t, x, y });
 }
 const SPOTS = PLACES.map(({ t, x, y }) => {
-  const rot = ((Math.atan2(MID.y - y, MID.x - x) * 180) / Math.PI) * 0.7 + (rng() - 0.5) * 24;
+  const rot = (Math.atan2(MID.y - y, MID.x - x) * 180) / Math.PI + 90 + (rng() - 0.5) * 16;
   const scale = 0.85 + rng() * 0.3;
   const rad = (rot * Math.PI) / 180;
   const right = x + scale * (8 * Math.abs(Math.cos(rad)) + 11 * Math.abs(Math.sin(rad)));
@@ -52,7 +52,19 @@ const HAND_SCALE = 720 / 850;
 
 export function CardSwarm() {
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden className="block h-[420px] w-full -mt-12 sm:-mt-16 sm:h-[min(46vw,600px)]">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden className="block [mask-image:linear-gradient(transparent,#000_18%,#000_82%,transparent)] h-[420px] w-full -mt-12 sm:-mt-16 sm:h-[min(46vw,600px)]">
+      {/* The art fades to black toward both ends, so neither the cut of the arm nor the last cards show. */}
+      <linearGradient id="swarm-fade" gradientUnits="userSpaceOnUse" x1={0} x2={W} y1={0} y2={0}>
+        <stop offset={0.03} stopColor="#000" />
+        <stop offset={0.36} stopColor="#fff" />
+        <stop offset={0.65} stopColor="#fff" />
+        <stop offset={0.8} stopColor="#555" />
+        <stop offset={1} stopColor="#000" />
+      </linearGradient>
+      <mask id="swarm-mask" maskUnits="userSpaceOnUse" x={-W} y={0} width={3 * W} height={H}>
+        <rect x={-W} y={0} width={3 * W} height={H} fill="url(#swarm-fade)" />
+      </mask>
+      <g mask="url(#swarm-mask)">
       {/* Outer group: the flight in from the left. Inner: the idle bob. */}
       {SWARM.map((c, i) => (
         <g key={i} className="swarm-in" style={{ animationDelay: `${1 + c.lag}s`, animationDuration: `${1.7 - c.lag}s` }}>
@@ -79,6 +91,7 @@ export function CardSwarm() {
         width={850 * HAND_SCALE}
         height={380 * HAND_SCALE}
       />
+      </g>
     </svg>
   );
 }
