@@ -103,50 +103,6 @@ export function Group({ title, children }: { title: string; children: ReactNode 
   );
 }
 
-/** iOS selection list: one row per choice, a checkmark on the selected one. */
-export function ChoiceList({
-  items,
-}: {
-  items: { key: string; label: string; description?: string; active: boolean; onSelect: () => void }[];
-}) {
-  return (
-    <div className="overflow-hidden rounded-[10px] bg-[var(--bg-second)]">
-      {items.map((it) => (
-        <button
-          key={it.key}
-          type="button"
-          onClick={it.onSelect}
-          aria-pressed={it.active}
-          className="block w-full pl-4 text-left transition-colors active:bg-white/[0.08] [&+&>span]:border-t [&+&>span]:border-[var(--line)]"
-        >
-          <span className="flex min-h-11 items-center gap-3 py-2.5 pr-4">
-            <span className="min-w-0 flex-1">
-              <span className="block text-[17px] leading-snug">{it.label}</span>
-              {it.description && (
-                <span className="text-footnote block text-[var(--text-muted)]">{it.description}</span>
-              )}
-            </span>
-            <svg
-              viewBox="0 0 16 16"
-              className={`h-4 w-4 shrink-0 text-[var(--accent-soft)] ${it.active ? '' : 'invisible'}`}
-              aria-hidden
-            >
-              <path
-                d="M2.5 8.5l3.5 3.5 7.5-8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** Full-width text button styled as a grouped-list row (e.g. "Reset Rules"). */
 export function ActionRow({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
