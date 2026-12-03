@@ -66,6 +66,9 @@ with closing(db()) as con, con:
                                                  old TEXT NOT NULL, new TEXT NOT NULL);
         -- Guide text edited on the site, every save kept. The newest row wins; a NULL body means the built-in guide.
         CREATE TABLE IF NOT EXISTS guide_edits (slug TEXT NOT NULL, description TEXT, body TEXT, at INTEGER NOT NULL, by_id INTEGER NOT NULL);
+        -- The guide shelves edited on the site (categories, their guides in order, guides made on the site, renamed
+        -- titles), every save kept. The newest row wins; a NULL layout means the built-in shelves.
+        CREATE TABLE IF NOT EXISTS guide_layouts (layout TEXT, at INTEGER NOT NULL, by_id INTEGER NOT NULL);
         -- Finished heads-up matches against a friend, one row per signed-in player.
         CREATE TABLE IF NOT EXISTS hu_results (user_id INTEGER NOT NULL, won INTEGER NOT NULL, at INTEGER NOT NULL);
     ''')
@@ -686,6 +689,62 @@ def save_guide(slug: str, description: str | None, body: str | None, request: Re
         require(user, 'admin')  # admins and owners
         con.execute('INSERT INTO guide_edits VALUES (?, ?, ?, ?, ?)', (slug, description, body, int(time.time()), user['id']))
     print(f"guide: user {user['id']} {'edited' if body else 'reverted'} {slug}", flush=True)
+
+
+class Shelf(BaseModel):
+    title: str = Field(min_length=1, max_length=40)
+    guides: list[str] = Field(max_length=100)
+
+
+class GuideLayout(BaseModel):
+    """The guide shelves: categories in order, each with its guides' slugs in order. `custom`: guides made on the site
+    (their text is in guide_edits). `titles`: renamed guides. A built-in guide on no shelf is hidden."""
+    shelves: list[Shelf] = Field(max_length=30)
+    custom: list[str] = Field(default=[], max_length=200)
+    titles: dict[str, str] = Field(default={}, max_length=300)
+
+
+def check_layout(layout: GuideLayout) -> None:
+    """400 for a bad slug, a guide on two shelves, a blank or long title, or two categories with one name."""
+    slugs = [g for sh in layout.shelves for g in sh.guides]
+    if any(not SLUG_RE.match(g) for g in [*slugs, *layout.custom, *layout.titles]):
+        raise HTTPException(400, 'Bad guide address')
+    if len(set(slugs)) != len(slugs):
+        raise HTTPException(400, 'A guide can only be in one category')
+    names = [sh.title.strip().lower() for sh in layout.shelves]
+    if len(set(names)) != len(names) or not all(names):
+        raise HTTPException(400, 'Categories need different names')
+    if any(not t.strip() or len(t) > 80 for t in layout.titles.values()):
+        raise HTTPException(400, 'Guide titles are 1 to 80 characters')
+
+
+def save_layout(layout: str | None, request: Request) -> None:
+    with closing(db()) as con, con:
+        user = current_user(con, request)
+        require(user, 'admin')  # admins and owners
+        con.execute('INSERT INTO guide_layouts VALUES (?, ?, ?)', (layout, int(time.time()), user['id']))
+    print(f"guide: user {user['id']} {'changed' if layout else 'reset'} the guide shelves", flush=True)
+
+
+@app.get('/api/guides')
+def guide_layout_get():
+    """The guide shelves as edited on the site, or null for the built-in ones."""
+    with closing(db()) as con:
+        row = con.execute('SELECT layout FROM guide_layouts ORDER BY rowid DESC LIMIT 1').fetchone()
+    return {'layout': json.loads(row['layout']) if row and row['layout'] else None}
+
+
+@app.put('/api/admin/guides')
+def guide_layout_put(layout: GuideLayout, request: Request):
+    check_layout(layout)
+    save_layout(json.dumps({**layout.model_dump(), 'shelves': [{**sh.model_dump(), 'title': sh.title.strip()} for sh in layout.shelves]}), request)
+    return {'ok': True}
+
+
+@app.delete('/api/admin/guides')
+def guide_layout_reset(request: Request):
+    save_layout(None, request)
+    return {'ok': True}
 
 
 @app.get('/api/guides/{slug}')

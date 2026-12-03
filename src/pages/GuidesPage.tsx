@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
 import { GuideMarkdown, sectionsOf } from '../guides/markdown';
-import { GUIDES, SHELVES } from '../guides/registry';
+import { entryOf, useGuideLayout, useShelves } from '../guides/catalog';
+import { GUIDES } from '../guides/registry';
+
+/** Shown if every guide is hidden. */
+const FIRST = { slug: GUIDES[0].slug, title: GUIDES[0].title, builtin: GUIDES[0] };
 import { atLeast, useAccount } from '../state/account';
 import { useGuideText } from '../guides/useGuideText';
 
@@ -33,7 +37,13 @@ function scrollToSection(id: string) {
 export function GuidesPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const guide = GUIDES.find((g) => g.slug === slug) ?? GUIDES[0];
+  const shelves = useShelves();
+  const layout = useGuideLayout((s) => s.layout);
+  const loaded = useGuideLayout((s) => s.loaded);
+  // A guide on a shelf, else the first one (a hidden or deleted guide's address opens the first guide).
+  const shown = shelves.flatMap((s) => s.items);
+  const guide = shown.find((g) => g.slug === slug) ?? (loaded ? shown[0] : entryOf(layout, slug)) ?? shown[0] ?? FIRST;
+  const builtin = guide.builtin;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -42,7 +52,7 @@ export function GuidesPage() {
   // Text saved in the guide editor replaces the built-in article.
   const saved = useGuideText(guide.slug);
   const me = useAccount((s) => s.me);
-  const sections = useMemo(() => (saved?.body ? sectionsOf(saved.body) : guide.sections), [saved?.body, guide.sections]);
+  const sections = useMemo(() => (saved?.body ? sectionsOf(saved.body) : (builtin?.sections ?? [])), [saved?.body, builtin]);
   const ids = useMemo(() => sections.map((s) => s.id), [sections]);
   const activeSection = useActiveSection(ids);
 
@@ -58,7 +68,7 @@ export function GuidesPage() {
       <div className="mx-auto flex max-w-6xl items-start gap-8">
         {/* Left sidebar: guide list */}
         <aside className="no-scrollbar sticky top-16 hidden max-h-[calc(100vh-5rem)] w-52 shrink-0 overflow-y-auto lg:block">
-          {SHELVES.map((shelf) => (
+          {shelves.map((shelf) => (
             <div key={shelf.title} className="mb-6">
               <p className="mb-3 px-3 text-footnote font-semibold text-[var(--text-muted)]">{shelf.title}</p>
               <nav className="space-y-1">
@@ -70,6 +80,11 @@ export function GuidesPage() {
               </nav>
             </div>
           ))}
+          {atLeast(me, 'admin') && (
+            <Link to="/admin/guides" className={sidebarLink(false)}>
+              Manage guides
+            </Link>
+          )}
         </aside>
 
         {/* Article */}
@@ -81,7 +96,7 @@ export function GuidesPage() {
             onChange={(e) => navigate(`/guides/${e.target.value}`)}
             className="mb-4 min-h-11 w-full rounded-[10px] bg-[var(--bg-second)] px-3 text-[17px] lg:hidden"
           >
-            {SHELVES.map((shelf) => (
+            {shelves.map((shelf) => (
               <optgroup key={shelf.title} label={shelf.title}>
                 {shelf.items.map((g) => (
                   <option key={g.slug} value={g.slug}>
@@ -101,8 +116,16 @@ export function GuidesPage() {
                 </Link>
               )}
             </div>
-            <p className="mb-8 text-[var(--text-muted)]">{saved?.body ? saved.description : guide.description}</p>
-            {saved === undefined ? <p className="text-[var(--text-muted)]">Loading…</p> : saved.body ? <GuideMarkdown source={saved.body} /> : <guide.Content />}
+            <p className="mb-8 text-[var(--text-muted)]">{saved?.body ? saved.description : builtin?.description}</p>
+            {saved === undefined ? (
+              <p className="text-[var(--text-muted)]">Loading…</p>
+            ) : saved.body ? (
+              <GuideMarkdown source={saved.body} />
+            ) : builtin ? (
+              <builtin.Content />
+            ) : (
+              <p className="text-[var(--text-muted)]">This guide has no text yet.</p>
+            )}
           </article>
         </div>
 

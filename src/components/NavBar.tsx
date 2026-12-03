@@ -3,7 +3,8 @@ import type { PointerEvent as ReactPointerEvent } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { AccountMenu } from './AccountMenu';
 import { GearIcon } from './GearIcon';
-import { MENUS } from './menus';
+import { guideMenu, MENUS } from './menus';
+import { useShelves } from '../guides/catalog';
 import { PremiumBadge } from './PremiumBadge';
 
 const linkClass = (active: boolean) =>
@@ -15,6 +16,7 @@ export function NavBar() {
   const mouse = useRef(false);
   const header = useRef<HTMLElement>(null);
   const { pathname, key } = useLocation();
+  const shelves = useShelves();
   const isMouse = (e: ReactPointerEvent) => (mouse.current = e.pointerType === 'mouse');
   const close = () => setOpen(undefined);
 
@@ -51,7 +53,7 @@ export function NavBar() {
           Poker Dictionary
         </NavLink>
         <div className="order-last col-span-2 flex flex-wrap items-center justify-center lg:order-none lg:col-span-1">
-          {MENUS.map((m) => {
+          {[...MENUS, guideMenu(shelves)].map((m) => {
             const items = m.sections.flatMap((s) => s.items);
             const here = items.some((it) => pathname === it.to) || (m.label === 'Guides' && pathname.startsWith('/guides'));
             const id = `menu-${m.label.toLowerCase()}`;

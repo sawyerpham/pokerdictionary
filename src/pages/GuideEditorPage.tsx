@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { EMBEDS } from '../guides/embeds';
 import { GuideMarkdown, toMarkdown } from '../guides/markdown';
-import { GUIDES } from '../guides/registry';
-import type { Guide } from '../guides/registry';
+import { entryOf, saveGuideLayout, useGuideLayout } from '../guides/catalog';
+import type { GuideEntry } from '../guides/catalog';
 import { useGuideText } from '../guides/useGuideText';
 import { atLeast, useAccount } from '../state/account';
 import { BUTTON, PANEL } from '../study/ui';
@@ -21,13 +21,15 @@ const HELP: [string, string][] = [
   ['[2] or [1,3]', 'citation to item 2 of the "## Sources" list'],
 ];
 
-/** Admins and owners edit a guide's text here; saving publishes it at once. */
+/** Admins and owners edit a guide's text here, built-in or made on /admin/guides; saving publishes it at once. */
 export function GuideEditorPage() {
   const { slug } = useParams();
   const me = useAccount((s) => s.me);
-  const guide = GUIDES.find((g) => g.slug === slug);
+  const layout = useGuideLayout((s) => s.layout);
+  const loaded = useGuideLayout((s) => s.loaded);
+  const guide = entryOf(layout, slug);
 
-  if (me === undefined) return null;
+  if (me === undefined || (!guide && !loaded)) return null;
   if (!guide || !atLeast(me, 'admin'))
     return (
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
@@ -38,8 +40,10 @@ export function GuideEditorPage() {
   return <Editor key={guide.slug} guide={guide} />;
 }
 
-function Editor({ guide }: { guide: Guide }) {
+function Editor({ guide }: { guide: GuideEntry }) {
   const saved = useGuideText(guide.slug);
+  const navigate = useNavigate();
+  const builtin = guide.builtin;
   const original = useRef<HTMLDivElement>(null);
   const [start, setStart] = useState<{ body: string; description: string; edited: boolean }>();
   const [body, setBody] = useState('');
@@ -52,15 +56,17 @@ function Editor({ guide }: { guide: Guide }) {
     setBody(next.body);
     setDescription(next.description);
   };
-  // Open with the saved text, or with the built-in article turned into text.
+  // Open with the saved text, else the built-in article turned into text, else (a new guide) a first heading.
   useEffect(() => {
-    if (!saved || !original.current) return;
+    if (!saved || (builtin && !original.current)) return;
     load(
       saved.body
         ? { body: saved.body, description: saved.description ?? '', edited: true }
-        : { body: toMarkdown(original.current), description: guide.description, edited: false },
+        : builtin
+          ? { body: toMarkdown(original.current!), description: builtin.description, edited: false }
+          : { body: '## First section\n\n', description: '', edited: false },
     );
-  }, [saved, guide.description]);
+  }, [saved, builtin]);
 
   const dirty = !!start && (body !== start.body || description !== start.description);
   useEffect(() => {
@@ -84,17 +90,36 @@ function Editor({ guide }: { guide: Guide }) {
       setStart({ body, description, edited: true });
       setStatus('Saved. It’s live now.');
     } else {
-      load({ body: toMarkdown(original.current!), description: guide.description, edited: false });
+      load({ body: toMarkdown(original.current!), description: builtin!.description, edited: false });
       setStatus('Back to the original guide.');
     }
+  };
+
+  // A guide made on the site: off its shelf and out of the custom list, and its text cleared.
+  const remove = async () => {
+    if (!confirm(`Delete “${guide.title}”? This can’t be undone.`)) return;
+    setBusy(true);
+    const { layout } = useGuideLayout.getState();
+    const { [guide.slug]: _, ...titles } = layout.titles;
+    const err = await saveGuideLayout({
+      shelves: layout.shelves.map((s) => ({ ...s, guides: s.guides.filter((g) => g !== guide.slug) })),
+      custom: layout.custom.filter((g) => g !== guide.slug),
+      titles,
+    });
+    await fetch(`/api/admin/guides/${guide.slug}`, { method: 'DELETE' }).catch(() => undefined);
+    setBusy(false);
+    if (err) return setStatus(err);
+    navigate('/admin/guides');
   };
 
   return (
     <main className="mx-auto w-full max-w-[90rem] flex-1 px-3 py-5 sm:px-4">
       {/* The built-in article, kept out of sight to turn into text. */}
-      <div ref={original} hidden>
-        <guide.Content />
-      </div>
+      {builtin && (
+        <div ref={original} hidden>
+          <builtin.Content />
+        </div>
+      )}
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h1 className="text-title-2 mr-auto">Editing: {guide.title}</h1>
@@ -105,16 +130,23 @@ function Editor({ guide }: { guide: Guide }) {
         >
           View page
         </Link>
-        {start?.edited && (
+        {builtin && start?.edited && (
           <button type="button" disabled={busy} onClick={() => confirm('Throw away your edits and go back to the original guide?') && void send('DELETE')} className={`${BUTTON} bg-[var(--fill)] text-rose-400`}>
             Revert to original
+          </button>
+        )}
+        {!builtin && (
+          <button type="button" disabled={busy} onClick={() => void remove()} className={`${BUTTON} bg-[var(--fill)] text-rose-400`}>
+            Delete guide
           </button>
         )}
         <button type="button" disabled={busy || !dirty || !body.trim()} onClick={() => void send('PUT')} className={`${BUTTON} bg-[var(--accent)] text-white`}>
           Save
         </button>
       </div>
-      <p className="mb-3 min-h-5 text-[14px] text-[var(--text-muted)]">{status ?? (dirty ? 'Unsaved changes.' : start?.edited ? 'Showing your saved edit.' : 'Showing the original guide.')}</p>
+      <p className="mb-3 min-h-5 text-[14px] text-[var(--text-muted)]">
+        {status ?? (dirty ? 'Unsaved changes.' : start?.edited ? 'Showing your saved edit.' : builtin ? 'Showing the original guide.' : 'New guide: write it, then save.')}
+      </p>
 
       {!start ? (
         <p className="text-[15px] text-[var(--text-muted)]">Loading…</p>

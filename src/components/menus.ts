@@ -1,5 +1,5 @@
 // The site's pages by menu, for the top bar and the footer.
-import { SHELVES } from '../guides/registry';
+import type { GuideEntry } from '../guides/catalog';
 import { PAGES_ABOUT, TOOLS } from '../study/tools';
 
 interface Item {
@@ -41,5 +41,10 @@ export const MENUS: Menu[] = [
     ],
   },
   { label: 'Review', sections: [{ items: tools('Review') }] },
-  { label: 'Guides', sections: SHELVES.map((s) => ({ title: s.title, items: s.items.map((g) => ({ id: g.slug, to: `/guides/${g.slug}`, title: g.title })) })) },
 ];
+
+/** The Guides menu, one section per category (they're arranged on the site: guides/catalog.ts). */
+export const guideMenu = (shelves: { title: string; items: GuideEntry[] }[]): Menu => ({
+  label: 'Guides',
+  sections: shelves.map((s) => ({ title: s.title, items: s.items.map((g) => ({ id: g.slug, to: `/guides/${g.slug}`, title: g.title })) })),
+});

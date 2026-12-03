@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { GUIDES } from '../guides/registry';
+import { useShelves } from '../guides/catalog';
 import { atLeast, ROLE_LABEL, useAccount, type Role } from '../state/account';
 
 interface Row {
@@ -47,6 +47,7 @@ function Tile({ label, value, note }: { label: string; value: number; note: stri
 /** Account types and usage. Admins set default and premium; only owners grant or remove Admin. Owners are set on the server. */
 export function AdminPage() {
   const me = useAccount((s) => s.me);
+  const shelves = useShelves();
   const [rows, setRows] = useState<Row[]>();
   const [stats, setStats] = useState<Stats>();
   const [error, setError] = useState<string>();
@@ -109,7 +110,10 @@ export function AdminPage() {
 
       <h2 className="mb-3 text-[13px] text-[var(--text-muted)]">Edit guides</h2>
       <div className="mb-8 flex flex-wrap gap-1.5">
-        {GUIDES.map((g) => (
+        <Link to="/admin/guides" className="flex min-h-9 items-center rounded-[8px] bg-[var(--accent)] px-3 text-[14px] font-medium text-white hover:brightness-110">
+          Manage guides and categories
+        </Link>
+        {shelves.flatMap((s) => s.items).map((g) => (
           <Link key={g.slug} to={`/guides/${g.slug}/edit`} className="flex min-h-9 items-center rounded-[8px] bg-[var(--bg-second)] px-3 text-[14px] hover:brightness-125">
             {g.title}
           </Link>

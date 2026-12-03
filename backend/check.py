@@ -266,6 +266,20 @@ ok(player.put('/api/admin/guides/preflop', json={**text, 'body': 'second'}).stat
 ok(boss.put('/api/admin/guides/preflop', json={**text, 'body': 'x' * 100_001}).status_code == 422 and boss.put('/api/admin/guides/Bad Slug', json=text).status_code == 404, 'limits')
 ok(boss.delete('/api/admin/guides/preflop').status_code == 200 and web.get('/api/guides/preflop').json() == {'body': None}, 'reverted')
 
+# Guide shelves: built-in until an admin saves categories; checked, newest wins, reset brings the built-in ones back.
+ok(web.get('/api/guides').json() == {'layout': None}, 'built-in shelves')
+layout = {'shelves': [{'title': 'Start here', 'guides': ['poker-overview', 'my-guide']}, {'title': 'Math', 'guides': ['bet-sizing']}],
+          'custom': ['my-guide'], 'titles': {'my-guide': 'My guide'}}
+ok(default.put('/api/admin/guides', json=layout).status_code == 403 and anon.delete('/api/admin/guides').status_code == 401, 'only admins arrange guides')
+ok(player.put('/api/admin/guides', json=layout).status_code == 200 and web.get('/api/guides').json()['layout'] == layout, 'admin saves the shelves')
+bad = [{**layout, 'shelves': [{'title': 'A', 'guides': ['x']}, {'title': 'a ', 'guides': []}]},
+       {**layout, 'shelves': [{'title': 'A', 'guides': ['x', 'x']}]},
+       {**layout, 'custom': ['Bad Slug']},
+       {**layout, 'titles': {'x': '   '}}]
+ok(all(boss.put('/api/admin/guides', json=b).status_code == 400 for b in bad), 'same-name categories, a guide twice, bad slugs and blank titles refused')
+ok(boss.put('/api/admin/guides', json={**layout, 'shelves': [{'title': '', 'guides': []}]}).status_code == 422, 'blank category refused')
+ok(boss.delete('/api/admin/guides').status_code == 200 and web.get('/api/guides').json() == {'layout': None}, 'reset to the built-in shelves')
+
 # Google sign-in is off until it's configured.
 ok(web.get('/api/auth/google', follow_redirects=False).status_code == 404, 'google off without keys')
 print('backend check passed')

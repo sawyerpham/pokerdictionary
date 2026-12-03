@@ -14,6 +14,10 @@ import { AdminPage } from './pages/AdminPage';
 import { AboutPage } from './pages/AboutPage';
 import { FriendPage } from './pages/FriendPage';
 import { GuideEditorPage } from './pages/GuideEditorPage';
+import { GuideManagePage } from './pages/GuideManagePage';
+import { loadGuideLayout } from './guides/catalog';
+
+loadGuideLayout();
 
 function DeepDiveRedirect() {
   return <Navigate to={`/guides/${useParams().slug}`} replace />;
@@ -43,6 +47,7 @@ function App() {
           <Route path="/signin" element={<SignInPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/admin/guides" element={<GuideManagePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Routes>
