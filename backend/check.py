@@ -232,7 +232,9 @@ for _ in range(3000):
 ok(g.street == 'over' and sorted(s.stack for s in g.seats) == [0, 2000], f'match over {[s.stack for s in g.seats]} {g.street}')
 v = host.get(f'/api/hu/{gid}', headers=hh).json()
 ok(v['status'] == 'over', 'over shows')
-ok(host.post(f'/api/hu/{gid}/rematch', headers=hh).json()['you']['stack'] in (995, 990), 'rematch: fresh stacks, blinds posted')
+re = host.post(f'/api/hu/{gid}/rematch', headers=hh).json()
+ok(re['you']['stack'] in (995, 990), 'rematch: fresh stacks, blinds posted')
+ok(re['matchHand'] == 1 and re['handNo'] > 1, 'rematch: hand count restarts, the animation counter does not')
 ok(guest.post(f'/api/hu/{gid}/rematch', headers=gh).status_code == 409, 'only one rematch at a time')
 
 # Results: a finished match counts for each signed-in player; signed out, or both seats on one account, it doesn't.

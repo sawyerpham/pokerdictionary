@@ -49,6 +49,7 @@ interface View extends Settings {
   status: 'waiting' | 'playing' | 'over';
   street: string;
   handNo: number;
+  matchHand: number; // restarts on a rematch; handNo keeps counting for the animations
   board: Card[];
   pot: number;
   currentBet: number;
@@ -149,8 +150,8 @@ export function FriendPage() {
   setMotion(settings.animations, settings.speed);
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-6 sm:px-4 sm:py-8">
-      <h1 className="text-title-2 mb-1 px-1">Challenge a friend</h1>
-      <p className="mb-5 px-1 text-[15px] text-[var(--text-muted)]">Heads-up no-limit hold’em against someone you send a link to.</p>
+      <h1 className={`text-title-2 px-1 ${id ? 'mb-3 sm:mb-1' : 'mb-1'}`}>Challenge a friend</h1>
+      <p className={`mb-5 px-1 text-[15px] text-[var(--text-muted)] ${id ? 'max-sm:hidden' : ''}`}>Heads-up no-limit hold’em against someone you send a link to.</p>
       {id ? (
         <Game key={id} id={id} />
       ) : (
@@ -484,7 +485,7 @@ function Play({ v, onAct, onRematch, error }: { v: View; onAct: (a: Action) => v
             ))}
           </span>
         ) : (
-          <span className="text-xs text-[var(--text-muted)] tabular-nums">{t.handNo ? `Hand ${t.handNo}` : ''}</span>
+          <span className="text-xs text-[var(--text-muted)] tabular-nums">{v.matchHand ? `Hand ${v.matchHand}` : ''}</span>
         )}
       </div>
 
@@ -502,7 +503,7 @@ function Play({ v, onAct, onRematch, error }: { v: View; onAct: (a: Action) => v
         </section>
       )}
       <div className="mt-6">
-        <HandLog t={t} name={name} />
+        <HandLog t={t} name={name} no={v.matchHand} />
       </div>
     </>
   );

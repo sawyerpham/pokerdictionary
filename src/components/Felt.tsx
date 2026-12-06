@@ -205,7 +205,7 @@ export function Seat({
           <span className="rounded-[5px] bg-white/[0.14] px-1 text-[11px] leading-[15px] font-semibold tracking-wide text-white/80">{position}</span>
         )}
         {allIn ? (
-          <span ref={badge} className="rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase shadow-lg shadow-rose-500/40">
+          <span ref={badge} className="rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-bold tracking-wider whitespace-nowrap text-white uppercase shadow-lg shadow-rose-500/40">
             All in
           </span>
         ) : handResult ? (
@@ -437,11 +437,11 @@ export function ActionBar({ t, onAct }: { t: Table; onAct: (a: Action) => void }
   );
 }
 
-export function HandLog({ t, name }: { t: Table; name: (i: number) => string }) {
+export function HandLog({ t, name, no = t.handNo }: { t: Table; name: (i: number) => string; no?: number }) {
   const lines = t.log.filter((e) => e.kind !== 'deal').slice(-14);
   return (
     <section className="rounded-[12px] bg-[var(--bg-second)] p-4">
-      <h2 className="card-title">Hand {t.handNo || '—'}</h2>
+      <h2 className="card-title">Hand {no || '—'}</h2>
       {lines.length === 0 ? (
         <p className="text-[15px] text-[var(--text-muted)]">No hand yet.</p>
       ) : (
@@ -523,8 +523,14 @@ export function Felt({
   const potShown = t.street === 'done' ? 0 : t.pot;
 
   return (
-    <section aria-label="Poker table" className="relative mx-auto my-12 aspect-[3/5] w-full max-w-[560px] [--rx:40%] [--ry:43%] sm:aspect-[7/4] sm:min-h-[34rem] sm:max-w-none sm:[--rx:44%]">
-      <h2 className="card-title absolute -top-8 left-1">Table</h2>
+    <section
+      aria-label="Poker table"
+      className={`relative mx-auto w-full max-w-[560px] [--rx:40%] sm:my-12 sm:aspect-[7/4] sm:min-h-[34rem] sm:max-w-none sm:[--rx:44%] sm:[--ry:43%] ${
+        // Heads-up on a phone has no side seats: a rounder table keeps both hands on one screen.
+        (slots ?? n) === 2 ? 'mt-6 mb-10 aspect-[6/7] [--ry:40%]' : 'my-12 aspect-[3/5] [--ry:43%]'
+      }`}
+    >
+      <h2 className={`card-title absolute -top-8 left-1 ${(slots ?? n) === 2 ? 'max-sm:hidden' : ''}`}>Table</h2>
       <div className="absolute inset-[9%_7%] rounded-[50%] border-[10px] border-[#1d1d1f] bg-[radial-gradient(ellipse_at_50%_40%,#16263f_0%,#0e1828_60%,#0a111d_100%)] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07),inset_0_10px_40px_rgb(0_0_0/0.5),0_0_0_1px_rgb(255_255_255/0.06),0_30px_60px_-30px_rgb(0_0_0/0.9)] sm:inset-[10%_7%] sm:border-[14px]">
         <div className="absolute inset-[7%] rounded-[50%] border border-white/[0.06]" />
       </div>

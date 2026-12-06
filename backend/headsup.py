@@ -110,7 +110,8 @@ class Game:
     start: int = 1000  # each player's chips at the start of a match
     timer: int = 30  # seconds to act; 0 for no clock
     button: int = 1  # moves to seat 0 on the first hand
-    hand_no: int = 0
+    hand_no: int = 0  # never resets: the client keys its deal animations on it
+    match_from: int = 0  # hand_no before this match's first hand, so the hand count restarts on a rematch
     deck: list[int] = field(default_factory=list)
     board: list[int] = field(default_factory=list)
     street: str = 'waiting'  # waiting, preflop, flop, turn, river, done, over
@@ -319,6 +320,7 @@ class Game:
             s.stack = self.start
         self.last_move = time.time()
         self.recorded = False
+        self.match_from = self.hand_no
         self.start_hand()
         return True
 
@@ -352,7 +354,7 @@ class Game:
             log.append(e)
         return {
             'id': self.id, 'status': 'waiting' if len(self.seats) < 2 else ('over' if self.street == 'over' else 'playing'),
-            'street': self.street, 'handNo': self.hand_no, 'sb': self.sb, 'bb': self.bb, 'start': self.start, 'timer': self.timer,
+            'street': self.street, 'handNo': self.hand_no, 'matchHand': self.hand_no - self.match_from, 'sb': self.sb, 'bb': self.bb, 'start': self.start, 'timer': self.timer,
             'board': self.board, 'pot': self.pot, 'currentBet': self.current_bet, 'minRaise': self.min_raise,
             'toAct': None if self.to_act is None else side(self.to_act),
             'turnLeft': round(max(0.0, self.turn_ends - now), 1) if self.turn_ends else None,
