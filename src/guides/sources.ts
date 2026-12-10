@@ -14,7 +14,7 @@ export const SRC = {
   probability: { by: 'Wikipedia', title: 'Poker probability', url: 'https://en.wikipedia.org/wiki/Poker_probability' },
   handsList: { by: 'Wikipedia', title: 'List of poker hands', url: 'https://en.wikipedia.org/wiki/List_of_poker_hands' },
   engine: {
-    by: 'Poker Dictionary',
+    by: 'The Nuts',
     title: "Computed with this site's hand evaluator: 30,000 random deals per hand at each table size",
     url: 'https://github.com/sawyerpham/pokerdictionary/blob/main/src/engine/cards.ts',
   },

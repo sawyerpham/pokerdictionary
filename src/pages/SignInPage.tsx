@@ -26,7 +26,7 @@ export function SignInPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center gap-4 px-4 py-16 text-center">
-      <h1 className="text-title-2">Sign in to Poker Dictionary</h1>
+      <h1 className="text-title-2">Sign in to The Nuts</h1>
       <button
         type="button"
         onClick={finish}

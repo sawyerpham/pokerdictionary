@@ -17,7 +17,7 @@ export function PrivacyPage() {
 
       <Section title="The short version">
         <p>
-          Poker Dictionary is a free site for practicing poker. It has no ads and no analytics or tracking, and it never sells or shares your
+          The Nuts is a free site for practicing poker. It has no ads and no analytics or tracking, and it never sells or shares your
           information. An account only exists to keep your saved work in sync between your devices.
         </p>
       </Section>

@@ -1,4 +1,4 @@
-# Poker Dictionary
+# The Nuts
 
 [![CI](https://github.com/sawyerpham/pokerdictionary/actions/workflows/ci.yml/badge.svg)](https://github.com/sawyerpham/pokerdictionary/actions/workflows/ci.yml)
 
@@ -6,7 +6,7 @@ A no-limit hold'em training platform: play configurable bots or a friend, drill 
 
 **Live:** https://poker.sawyerpham.dev
 
-[![Poker Dictionary home page](docs/home.png)](https://poker.sawyerpham.dev)
+[![The Nuts home page](docs/home.png)](https://poker.sawyerpham.dev)
 
 ## Engineering highlights
 

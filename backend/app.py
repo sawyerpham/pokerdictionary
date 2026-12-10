@@ -30,7 +30,7 @@ URL = os.environ.get('PUBLIC_URL', 'https://poker.sawyerpham.dev').rstrip('/')
 GOOGLE_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
 GOOGLE_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '')
 RESEND_KEY = os.environ.get('RESEND_API_KEY', '')
-EMAIL_FROM = os.environ.get('EMAIL_FROM', 'Poker Dictionary <login@sawyerpham.dev>')
+EMAIL_FROM = os.environ.get('EMAIL_FROM', 'The Nuts <login@sawyerpham.dev>')
 OWNERS = {e.strip().lower() for e in os.environ.get('OWNER_EMAILS', '').split(',') if e.strip()}
 DEEPSEEK_KEY = os.environ.get('DEEPSEEK_API_KEY', '')
 DEEPSEEK_MODEL = os.environ.get('DEEPSEEK_MODEL', 'deepseek-flash')  # the DeepSeek model that reads images
@@ -262,8 +262,8 @@ def send_email(to: str, link: str) -> None:
     if DEV and not RESEND_KEY:
         print(f'[dev] sign-in link for {to}: {link}', flush=True)
         return
-    text = f'Sign in to Poker Dictionary:\n\n{link}\n\nThe link works once, for {LINK_MINUTES} minutes. If you didn\'t ask for it, ignore this email.'
-    html = (f'<p>Sign in to Poker Dictionary:</p><p><a href="{link}">Sign in</a></p>'
+    text = f'Sign in to The Nuts:\n\n{link}\n\nThe link works once, for {LINK_MINUTES} minutes. If you didn\'t ask for it, ignore this email.'
+    html = (f'<p>Sign in to The Nuts:</p><p><a href="{link}">Sign in</a></p>'
             f'<p>The link works once, for {LINK_MINUTES} minutes. If you didn\'t ask for it, ignore this email.</p>')
     request = urllib.request.Request(
         'https://api.resend.com/emails',

@@ -50,7 +50,7 @@ export function NavBar() {
           <span aria-hidden className="text-[20px] leading-none">
             ♣
           </span>
-          Poker Dictionary
+          The Nuts
         </NavLink>
         <div className="order-last col-span-2 flex flex-wrap items-center justify-center lg:order-none lg:col-span-1">
           {[...MENUS, guideMenu(shelves)].map((m) => {
